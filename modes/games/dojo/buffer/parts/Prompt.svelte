@@ -21,7 +21,7 @@
     onhint,
     sound,
     onsound,
-    onchrome,
+    onquit,
   } = $props();
 
   const TASK = {
@@ -92,6 +92,7 @@
 </script>
 
 <div class="meta" class:compact>
+  <button class="knob" onclick={onquit} title="quit the round">‹</button>
   <span class="task">{task}</span>
   {#if !compact}
     <span class="fact">{knowable.ontology}</span>
@@ -116,9 +117,6 @@
       class:open={sound}
       onclick={onsound}
       title={sound ? "sounds — turn them off" : "sounds — turn them on"}>♪</button>
-    {#if onchrome}
-      <button class="knob" onclick={onchrome} title="chrome (\)">◨</button>
-    {/if}
   </div>
 </div>
 
@@ -134,7 +132,7 @@
   {#if facets}
     <div class="context" class:compact>
       {#each pairs as pair (pair.key)}
-        <div class="pair">
+        <div class="datum">
           <span class="pair-key">{pair.key}</span>
           <span class="pair-value">{pair.value}</span>
         </div>
@@ -175,23 +173,23 @@
 <style>
   .meta {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     gap: 0.75rem;
     flex-wrap: wrap;
     margin-bottom: 1.75rem;
   }
   .task {
     font-family: var(--font-family-code);
-    font-size: var(--font-size-sm);
+    font-size: var(--size-type-sm);
     font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    letter-spacing: var(--shape-label-track);
+    text-transform: var(--shape-label-case);
     color: var(--signal-primary-ink);
     white-space: nowrap;
   }
   .fact {
     font-family: var(--font-family-code);
-    font-size: var(--font-size-xs);
+    font-size: var(--size-type-xs);
     color: var(--text-light);
     white-space: nowrap;
   }
@@ -228,7 +226,7 @@
     background: transparent;
     color: var(--text-light);
     font-family: var(--font-family-code);
-    font-size: var(--font-size-sm);
+    font-size: var(--size-type-sm);
     line-height: 1;
     cursor: pointer;
   }
@@ -240,10 +238,10 @@
 
   .kicker {
     font-family: var(--font-family-code);
-    font-size: var(--font-size-2xs);
+    font-size: var(--size-type-2xs);
     font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    letter-spacing: var(--shape-label-track);
+    text-transform: var(--shape-label-case);
     color: var(--signal-caution-ink);
   }
   .progress {
@@ -275,19 +273,19 @@
     flex-wrap: wrap;
     margin-bottom: 1rem;
   }
-  .pair {
+  .datum {
     display: flex;
     flex-direction: column;
     gap: 0.125rem;
   }
   .pair-key {
     font-family: var(--font-family-code);
-    font-size: var(--font-size-2xs);
+    font-size: var(--size-type-2xs);
     color: var(--text-light);
   }
   .pair-value {
     font-family: var(--font-family-sans-text);
-    font-size: var(--font-size-sm);
+    font-size: var(--size-type-sm);
     color: var(--text-ink);
   }
 
@@ -317,18 +315,18 @@
     flex: 1;
     min-width: 0;
     font-family: var(--font-family-serif-heading);
-    font-size: var(--font-size-3xl);
+    font-size: var(--size-type-3xl);
     font-weight: 600;
     color: var(--text-strong);
     line-height: 1.15;
     margin: 0 0 0.5rem 0;
   }
   .prompt.word {
-    font-size: var(--font-size-4xl);
+    font-size: var(--size-type-3xl);
   }
   .translation {
     font-family: var(--font-family-sans-text);
-    font-size: var(--font-size-base);
+    font-size: var(--size-type-md);
     color: var(--text-ink);
     margin: 0;
   }
@@ -338,14 +336,14 @@
   }
   .hint-text {
     font-family: var(--font-family-serif-heading);
-    font-size: var(--font-size-base);
+    font-size: var(--size-type-md);
     font-style: italic;
     color: var(--signal-primary-ink);
     margin: 0;
   }
   .example {
     font-family: var(--font-family-serif-heading);
-    font-size: var(--font-size-base);
+    font-size: var(--size-type-md);
     color: var(--text-light);
     font-style: italic;
     margin: 0.5rem 0 0 0;
@@ -353,26 +351,26 @@
 
   .meta.compact {
     gap: 0.5rem;
-    margin-bottom: 0.5rem;
+    margin-bottom: 1.25rem;
   }
   .context.compact {
     gap: 0.75rem;
     margin-bottom: 0.5rem;
   }
   .context.compact .pair-value {
-    font-size: var(--font-size-xs);
+    font-size: var(--size-type-xs);
   }
 
-  @media (max-width: 640px) {
+  @container (width < 700px) {
     .meta {
       gap: 0.625rem;
       margin-bottom: 1rem;
     }
     .prompt {
-      font-size: var(--font-size-xl);
+      font-size: var(--size-type-xl);
     }
     .prompt.word {
-      font-size: var(--font-size-2xl);
+      font-size: var(--size-type-2xl);
     }
   }
 </style>

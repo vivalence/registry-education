@@ -5,6 +5,14 @@ import { v } from "@vivalence/typology";
 export const STATUS = ["UNTOUCHED", "UNKNOWN", "LEARNING", "KNOWN", "GRADUATED"];
 export const SIGNAL = ["MASTERY", "SUCCESS", "NEUTRAL", "MISTAKE", "FAILURE"];
 export const PROFILE = { UNKNOWN: 3, LEARNING: 15, KNOWN: 36, GRADUATED: 60 };
+export const LEVEL = [
+  ["C2", 8000],
+  ["C1", 4000],
+  ["B2", 2000],
+  ["B1", 1000],
+  ["A2", 500],
+  ["A1", 0],
+];
 
 export const TUTOR_MESSAGE_INPUT = v.object({
   prompt: v.string().desc("The learner's message to the tutor."),

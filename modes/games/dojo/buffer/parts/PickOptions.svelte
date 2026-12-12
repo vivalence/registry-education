@@ -44,18 +44,22 @@
     text-align: left;
     transition: all 0.12s;
   }
+  :global(.desk.dense) .option {
+    min-height: 44px;
+    padding: 0.5rem 0.75rem;
+  }
   .option:hover:not(:disabled) {
     border-color: var(--text-light);
   }
   .key {
     font-family: var(--font-family-code);
-    font-size: var(--font-size-xs);
+    font-size: var(--size-type-xs);
     color: var(--text-light);
     width: 1rem;
     flex-shrink: 0;
   }
   .text {
-    font-size: var(--font-size-base);
+    font-size: var(--size-type-md);
     font-family: var(--font-family-serif-heading);
     line-height: 1.35;
   }

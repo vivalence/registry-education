@@ -77,7 +77,7 @@
   }
   .signal {
     font-family: var(--font-family-code);
-    font-size: var(--font-size-sm);
+    font-size: var(--size-type-sm);
     font-weight: 600;
     letter-spacing: 0.1em;
     color: var(--signal-negative-ink);
@@ -87,7 +87,7 @@
   }
   .how {
     font-family: var(--font-family-sans-text);
-    font-size: var(--font-size-base);
+    font-size: var(--size-type-md);
     color: var(--text-light);
   }
   .chips {
@@ -104,7 +104,7 @@
   }
   .key {
     font-family: var(--font-family-code);
-    font-size: var(--font-size-2xs);
+    font-size: var(--size-type-2xs);
     color: var(--text-light);
     white-space: nowrap;
   }
@@ -113,7 +113,7 @@
   }
   .value {
     font-family: var(--font-family-code);
-    font-size: var(--font-size-md);
+    font-size: var(--size-type-md);
     min-width: 0;
     overflow-wrap: anywhere;
   }
@@ -130,20 +130,20 @@
   }
   .example {
     font-family: var(--font-family-serif-heading);
-    font-size: var(--font-size-base);
+    font-size: var(--size-type-md);
     color: var(--text-light);
     font-style: italic;
     margin: 0;
   }
   .note {
     font-family: var(--font-family-sans-text);
-    font-size: var(--font-size-sm);
+    font-size: var(--size-type-sm);
     color: var(--text-light);
     margin: 0;
   }
   .note-key {
     font-family: var(--font-family-code);
-    font-size: var(--font-size-xs);
+    font-size: var(--size-type-xs);
     color: var(--signal-caution-ink);
   }
 
@@ -155,13 +155,13 @@
     row-gap: 0.125rem;
   }
   .eval.dense .value {
-    font-size: var(--font-size-base);
+    font-size: var(--size-type-md);
   }
   .eval.dense .example {
-    font-size: var(--font-size-sm);
+    font-size: var(--size-type-sm);
   }
 
-  @media (max-width: 640px) {
+  @container (width < 700px) {
     .divider {
       margin: 1rem 0;
     }

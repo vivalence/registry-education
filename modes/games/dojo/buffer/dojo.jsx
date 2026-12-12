@@ -6,12 +6,10 @@ import * as knowables from "./knowables.js";
 import * as streak from "./streak.js";
 import * as judge from "./judge.js";
 
-const PRESETS = ["meet", "recognize", "write", "drill", "mixed"];
-const FEED = 8;
+const PRESETS = Object.keys(types.PRESETS);
 const PICK_OPTIONS = 3;
 const POSITIVE = ["MASTERY", "SUCCESS", "NEUTRAL"];
 const GRADES = { 1: "FAILURE", 2: "MISTAKE", 3: "SUCCESS", 4: "MASTERY" };
-const LIVE = ["playing", "drawing", "done"];
 const SUBMITS = ["return", "linefeed", "enter"];
 const PRINTABLE = /^[^\p{C}]+$/u;
 const TONE = { MASTERY: "signalPositive", SUCCESS: "signalPositive", NEUTRAL: "signalCaution", MISTAKE: "signalCaution", FAILURE: "signalNegative" };
@@ -22,12 +20,14 @@ export function Dojo(props) {
   const { palette, buffer, terminal } = props;
   const review = (signal, literal) => {
     if (!literal || !signal) return;
+    setReviews(reviews() + 1);
     buffer.mode.daemon.connection.call("/review/literal", { signal, scope: { literal } }).catch((error) => setFault(`review · ${error.message}`));
   };
 
   const [language, setLanguage] = createSignal(buffer.mode.daemon.statics.language ?? {});
   const [axes, setAxes] = createSignal(tty({ ...types.DEFAULTS, ...object.pluck(buffer.data, types.AXIS_KEYS) }));
   const [set, setSet] = createSignal(buffer.data.set ?? []);
+  const [staged, setStaged] = createSignal(buffer.data.session ?? null);
   const [preset, setPreset] = createSignal(0);
   const [queue, setQueue] = createSignal([]);
   const [session, setSession] = createSignal(streak.begin([], 0));
@@ -37,6 +37,7 @@ export function Dojo(props) {
   const [result, setResult] = createSignal(null);
   const [options, setOptions] = createSignal([]);
   const [reps, setReps] = createSignal(0);
+  const [reviews, setReviews] = createSignal(0);
   const [outcome, setOutcome] = createSignal(null);
   const [busy, setBusy] = createSignal(false);
   const [fault, setFault] = createSignal(null);
@@ -54,6 +55,7 @@ export function Dojo(props) {
   const answer = () => judge.expected(knowable(), knowable().recall);
   const labels = () => ({ known: language().known?.name ?? "known", learning: language().learning?.name ?? "learning" });
   const asked = () => (knowable().recall === "KNOWN" ? labels().known : labels().learning);
+  const leg = () => staged().legs[staged().at];
 
   const pick = () => {
     const held = knowable();
@@ -77,15 +79,25 @@ export function Dojo(props) {
     if (held.picked && held.signal !== "SUCCESS") review("MISTAKE", held.picked.literal);
   };
 
-  const keep = () =>
-    buffer.mode.connection
-      .call("/session", { buffer: buffer.id, ...(LIVE.includes(phase()) ? { session: { queue: queue(), session: session(), phase: phase(), reps: reps(), sets: 1, elapsed: 0, played: [], outcome: outcome(), reviews: 0 } } : {}) })
-      .catch((error) => setFault(`session · ${error.message}`));
-
   const finish = (kind) => {
     setOutcome(kind);
     setPhase("done");
-    keep();
+    materialize("/advance", {
+      buffer: buffer.id,
+      at: staged() === null ? 0 : staged().at,
+      result: {
+        name: staged() === null ? "set" : leg().name,
+        attempts: session().attempts,
+        reps: reps(),
+        reviews: reviews(),
+        satisfied: session().done.length,
+        clean:
+          kind === "complete" &&
+          session().done.length > 0 &&
+          streak.clean(session(), axes().anhieb ?? 0),
+        outcome: kind,
+      },
+    });
   };
 
   const open = () => {
@@ -103,7 +115,6 @@ export function Dojo(props) {
     setReps(reps() + 1);
     if (axes().limit?.reps && reps() >= axes().limit.reps) return finish("limit");
     if (streak.complete(session())) return finish("complete");
-    keep();
     open();
   };
 
@@ -111,6 +122,7 @@ export function Dojo(props) {
     setQueue(list);
     setSession(streak.begin(list, axes().streak, dresser(list)));
     setReps(0);
+    setReviews(0);
     setOutcome(null);
     setPhase("playing");
     open();
@@ -130,9 +142,14 @@ export function Dojo(props) {
     }
   };
 
-  const materialize = () =>
-    guard("commission", async () => {
-      const raw = await buffer.mode.connection.call("/commission", { buffer: buffer.id });
+  const materialize = (route, input) =>
+    guard(route, async () => {
+      const raw = await buffer.mode.connection.call(route, input);
+      buffer.data = raw.data;
+      setSet(raw.data.set ?? []);
+      setAxes(tty({ ...types.DEFAULTS, ...object.pluck(raw.data, types.AXIS_KEYS) }));
+      setStaged(raw.data.session ?? null);
+      if (staged() !== null && staged().phase === "done") return;
       const admitted = prepare(knowables.admit(files(), knowables.carriers(raw), axes()));
       if (!admitted.length) return setFault("the set resolved to nothing playable — p picks another preset");
       board(admitted);
@@ -141,25 +158,19 @@ export function Dojo(props) {
   const begin = () => {
     if (busy()) return;
     if (!set().length) return setFault("no set yet — p picks a preset, or let the agent commission one");
-    materialize();
+    if (staged() !== null && staged().phase === "done")
+      return setFault("the session is done — p stages a preset");
+    materialize("/commission", { buffer: buffer.id });
   };
 
-  const choose = () =>
-    guard("setup", async () => {
-      const name = PRESETS[preset()];
-      const held = types.PRESETS[name];
-      const clauses = set().length ? set() : [{ pick: "feed", ...(held.where && { where: held.where }), limit: held.count ?? FEED }];
-      const next = tty({ ...types.DEFAULTS, ...held.axes });
-      await buffer.mode.connection.call("/setup", { buffer: buffer.id, set: clauses, ...object.pluck(next, types.SETUP) });
-      setSet(clauses);
-      setAxes(next);
-      setPreset((preset() + 1) % PRESETS.length);
-    });
+  const choose = () => {
+    materialize("/stage", { buffer: buffer.id, kind: "quick", ref: PRESETS[preset()] });
+    setPreset((preset() + 1) % PRESETS.length);
+  };
 
   const stop = () => {
     setPhase("idle");
     setOutcome(null);
-    keep();
   };
 
   const judged = async () => {
@@ -224,20 +235,20 @@ export function Dojo(props) {
   onMount(() => {
     props.renderer.keyInput.prependListener("keypress", keys);
     buffer.mode.daemon.connection.call("/language", {}).then(setLanguage, (error) => setFault(`language · ${error.message}`));
-    const kept = buffer.data.session;
-    if (kept !== undefined && LIVE.includes(kept.phase) && kept.queue.length) {
-      setQueue(kept.queue);
-      setSession(kept.session);
-      setReps(kept.reps);
-      setOutcome(kept.outcome);
-      setPhase(kept.phase === "drawing" ? "playing" : kept.phase);
-      open();
-    }
   });
   onCleanup(() => props.renderer.keyInput.off("keypress", keys));
 
   const summary = () => `${[].concat(axes().gameplay).join("/")}${axes().streak ? ` ×${axes().streak}` : ""} · recall ${[].concat(axes().recall ?? types.RECALLS).join("/").toLowerCase()}`;
   const feedbackLine = () => `${result().signal.toLowerCase()} · ${asked()}: ${answer()}${knowable().example ? ` — ${knowable().example.learning} / ${knowable().example.known}` : ""}`;
+  const STANDING = {
+    playing: () =>
+      `${staged().name} · leg ${staged().at + 1} of ${staged().legs.length}, ${leg().name}`,
+    done: () => {
+      const played = staged().results.filter((result) => !result.skipped);
+      const clean = played.filter((result) => result.clean).length;
+      return `${staged().name} · ${clean} of ${played.length} clean`;
+    },
+  };
 
   return (
     <box style={{ flexDirection: "column", flexGrow: 1, gap: 1 }}>
@@ -249,12 +260,18 @@ export function Dojo(props) {
         fallback={
           <box style={{ flexDirection: "column", gap: 1 }}>
             <text fg={palette.textStrong}>{phase() === "done" ? `session ${outcome()} · ${reps()} reps` : "dojo"}</text>
+            <Show when={staged() !== null}>
+              <text fg={palette.textMuted}>{STANDING[staged().phase]()}</text>
+            </Show>
             <text fg={palette.textMuted}>{set().length ? `${set().length} clause${set().length === 1 ? "" : "s"} declared · ${summary()}` : "no set declared"}</text>
             <text fg={palette.textMuted}>{`p preset → ${PRESETS[preset()]} (${types.PRESETS[PRESETS[preset()]].note})`}</text>
             <text fg={palette.textInk}>{busy() ? "resolving…" : "s starts · ⇥ dock"}</text>
           </box>
         }
       >
+        <Show when={staged() !== null}>
+          <text fg={palette.textMuted}>{STANDING[staged().phase]()}</text>
+        </Show>
         <text fg={palette.textMuted}>{`${satisfied() + 1}/${queue().length} · ${knowable().ontology} · ${knowable().gameplay.toLowerCase()} · ${summary()} · esc stops`}</text>
         <Show when={knowable().context !== undefined}>
           <text fg={palette.textMuted}>{Object.entries(knowable().context).map(([key, value]) => `${key} ${value}`).join(" · ")}</text>
@@ -286,13 +303,13 @@ export function Dojo(props) {
   );
 }
 
-export default (element, { terminal, buffer, skin, renderer, palette, focused }) => {
+export default (element, { terminal, buffer, renderer, palette, focused }) => {
   const dispose = _render(
     () =>
       createComponent(RendererContext.Provider, {
         value: renderer,
         get children() {
-          return createComponent(Dojo, { terminal, buffer, skin, renderer, palette, focused });
+          return createComponent(Dojo, { terminal, buffer, renderer, palette, focused });
         },
       }),
     element,

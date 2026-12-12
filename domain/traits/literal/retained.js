@@ -105,7 +105,7 @@ export const RETAINED = traits.define("RETAINED", {
         notes.create({ ...this.owner(), daemon: row.daemon, literal: row, slug: `retention.${row.slug}`, traits: ["RETAINED"], trait: { RETAINED: {} } });
       notes.evolve(note, signal);
       const { status, due } = note.trait.RETAINED;
-      notes.create({ ...this.owner(), literal: row, parent: note, slug: `trace.${crypto.randomUUID()}`, traits: ["TRACED"], trait: { TRACED: { signal, snapshot: { status, due } } } });
+      notes.create({ ...this.owner(), daemon: row.daemon, literal: row, parent: note, slug: `trace.${crypto.randomUUID()}`, traits: ["TRACED"], trait: { TRACED: { signal, snapshot: { status, due } } } });
       await this.em.flush();
       return note;
     },

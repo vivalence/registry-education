@@ -10,6 +10,7 @@ export const AXIS_KEYS = [
   "prompt",
   "greedy",
   "random",
+  "paradigm",
   "preview",
   "streak",
   "anhieb",
@@ -26,7 +27,7 @@ export const SETUP = AXIS_KEYS.filter((key) => key !== "knowables" && key !== "t
 
 export const DEFAULTS = { gameplay: "TYPE", prompt: "TEXT", forgiving: true, random: "GAMEPLAY" };
 
-export const LIVE = ["gameplay", "recall", "greedy", "random", "preview", "continuous", "limit", "forgiving"];
+export const LIVE = ["gameplay", "recall", "greedy", "random", "paradigm", "preview", "continuous", "limit", "forgiving"];
 
 export const GAMEPLAYS = ["TYPE", "PICK", "FLIP", "CONJUGATE"];
 
@@ -47,6 +48,17 @@ export const drawing = (value) => randomness(value).includes("GAMEPLAY");
 
 export const shuffling = (value) => randomness(value).includes("ORDER");
 
+export const PARADIGMS = ["SORTED", "MIXED"];
+
+export const paradigm = v
+  .enum(PARADIGMS)
+  .desc(
+    "How a conjugation table is asked. SORTED: one recall side for the whole table, " +
+      "cells in order. MIXED: each cell draws its side from the recall pool, " +
+      "the cells come shuffled. Omit = SORTED.",
+  )
+  .optional();
+
 export const RECALLS = ["KNOWN", "LEARNING"];
 
 export const PRESETS = {
@@ -55,40 +67,9 @@ export const PRESETS = {
     count: 8,
     axes: { gameplay: "FLIP", prompt: "TEXT", recall: "LEARNING" },
   },
-  recognize: {
-    note: "passive — read the word, pick its meaning among distractors",
-    count: 8,
-    axes: { gameplay: "PICK", prompt: "TEXT", recall: "KNOWN" },
-  },
-  write: {
-    note: "active — meaning in, word out",
-    axes: { gameplay: "TYPE", prompt: "TEXT" },
-  },
-  shadow: {
-    note: "memorize it while it shows, then type it from memory",
-    axes: { gameplay: "TYPE", prompt: "TEXT", preview: { speed: { rate: "NORMAL" } } },
-  },
-  listen: {
-    note: "hear it, type it",
-    axes: { gameplay: "TYPE", prompt: "AUDIO" },
-  },
   drill: {
     note: "consolidate — both directions, twice each before it leaves the queue",
     axes: { gameplay: "TYPE", prompt: "TEXT", recall: ["KNOWN", "LEARNING"], streak: 2 },
-  },
-  mixed: {
-    note: "surprise every rep — gameplay and direction drawn per knowable",
-    axes: { gameplay: ["TYPE", "PICK", "FLIP"], prompt: "TEXT", recall: ["KNOWN", "LEARNING"] },
-  },
-  ultra: {
-    note: "streak 3, continuous, ten minutes",
-    axes: { gameplay: "TYPE", prompt: "TEXT", streak: 3, continuous: true, limit: { seconds: 600 } },
-  },
-  conjugate: {
-    note: "the table — infinitive and tense in, every form out, cell by cell",
-    count: 2,
-    where: { ontology: "conjugation" },
-    axes: { gameplay: "CONJUGATE", prompt: "TEXT", recall: "LEARNING" },
   },
 };
 
@@ -233,6 +214,7 @@ export const AXES = {
   prompt: prompt.optional(),
   greedy,
   random,
+  paradigm,
   preview,
   streak,
   anhieb,
@@ -421,3 +403,169 @@ export const round = v
   .desc(
     "The round in progress, at buffer.data.round. Cards are referenced, never copied: the view rebuilds each from its literal.",
   );
+
+export const KINDS = ["quick", "run"];
+
+export const MEASURES = ["updated", "moved", "reviews", "streak"];
+
+export const SCOPED = ["updated", "moved"];
+
+export const WINDOWS = ["day", "week", "month", "quarter"];
+
+export const OPS = ["gte", "lte"];
+
+export const POSITIVE = ["MASTERY", "SUCCESS", "NEUTRAL"];
+
+export const PRESET_FEED = 8;
+
+export const STAKES = {
+  ear: { name: "ear only", note: "heard, never read", axes: { prompt: "AUDIO" } },
+  twice: { name: "twice", note: "two right in a row before it leaves", axes: { streak: 2 } },
+  clock: { name: "clock", note: "ninety seconds a leg", axes: { limit: { seconds: 90 } } },
+};
+
+export const term = v
+  .object({
+    measure: v
+      .enum(MEASURES)
+      .desc(
+        "updated: recall notes (RETAINED) of the vocabulary updated in the window. moved: literals of the vocabulary whose status rose in the window — at least one step, or across `to` when given — read off their TRACED notes. reviews: today's reviews on the assessment note's STREAK. streak: the days in a row on the assessment note's STREAK.",
+      ),
+    to: v.enum(STATUSES.slice(1)).desc("moved: the status crossed into. Omit = any step up.").optional(),
+    window: v
+      .enum(WINDOWS)
+      .desc("updated, moved: day is since the learner's midnight, week, month and quarter reach back 7, 30 and 90 days from it. Omit = day.")
+      .optional(),
+    op: v.enum(OPS).desc("gte: at least the value. lte: at most. Omit = gte.").optional(),
+    value: v.integer({ minimum: 0 }).desc("The bound."),
+    where: query.desc("updated, moved: the vocabulary this term counts over. Omit = every literal.").optional(),
+  })
+  .desc("One condition over the learner's notes: the assessment note, the recall notes, their traces.");
+
+export const contract = v
+  .object({
+    name: v.string({ minLength: 1 }),
+    note: v.string().optional(),
+    terms: v.array(term).desc("Every term must hold for the contract to be kept; each carries its own vocabulary."),
+  })
+  .desc("A condition on activity: it becomes true as the learner's notes move, whatever was played to move them.");
+
+export const CONTRACTS = {
+  streak: { name: "streak", note: "do anything", terms: [{ measure: "reviews", value: 1 }] },
+  meaningful: { name: "meaningful", note: "bring 10 literals a recall status up", terms: [{ measure: "moved", window: "day", value: 10 }] },
+};
+
+export const SETUP_AXES = object.pluck(AXES, SETUP);
+
+export const template = v
+  .object({
+    name: v.string({ minLength: 1 }),
+    note: v.string().optional(),
+    set,
+    axes: v.object(SETUP_AXES).optional(),
+  })
+  .desc("A named set and the axes it is played with: one exercise suite.");
+
+export const run = v
+  .object({
+    name: v.string({ minLength: 1 }),
+    note: v.string().optional(),
+    legs: v.array(v.string()).desc("Template slugs, in play order."),
+  })
+  .desc("A sequence of templates, played leg after leg.");
+
+export const RUNS = {
+  basics: { name: "basics", note: "new words: first sight, then both ways twice", legs: ["meet", "drill"] },
+};
+
+export const leg = v
+  .object({
+    template: v.string().desc("The template slug the leg was built from.").optional(),
+    name: v.string(),
+    set,
+    axes: v.object(SETUP_AXES).optional(),
+  })
+  .desc("One leg of a session: a template frozen at staging, the stakes over its axes.");
+
+export const result = v
+  .object({
+    name: v.string(),
+    attempts: v.integer({ minimum: 0 }),
+    reps: v.integer({ minimum: 0 }),
+    reviews: v.integer({ minimum: 0 }),
+    satisfied: v.integer({ minimum: 0 }),
+    clean: v.boolean().desc("Every card left in the fewest reps it could, without a miss."),
+    outcome: v.enum(OUTCOMES),
+    skipped: v.boolean().desc("The leg drew nothing and was passed over.").optional(),
+  })
+  .desc("How one leg went.");
+
+export const SESSION_PHASES = ["playing", "done"];
+
+export const session = v
+  .object({
+    kind: v.enum(KINDS),
+    ref: v.string().desc("The template or run slug it was staged from.").optional(),
+    name: v.string(),
+    stakes: v.array(v.enum(Object.keys(STAKES))).optional(),
+    legs: v.array(leg),
+    at: v.integer({ minimum: 0 }).desc("The leg on the buffer now."),
+    results: v.array(result),
+    phase: v.enum(SESSION_PHASES),
+  })
+  .desc("The session on the buffer: legs staged from a template or a run, played one round each.");
+
+export const TABS = ["home", "run", "control"];
+
+export const SCREEN = {
+  screen: v
+    .enum(["home", "control", "template", "run", "contract", "pre", "play", "done"])
+    .desc("The screen the learner is on. Absent = the session's phase, else home.")
+    .optional(),
+  tab: v.enum(TABS).desc("The tab lit, where a screen goes back to. Absent = home.").optional(),
+  seg: v
+    .enum(["templates", "runs", "contracts"])
+    .desc("The shelf control lists. Absent = templates.")
+    .optional(),
+  bench: v
+    .enum(["template", "manual"])
+    .desc("What the template screen holds: a template, or the manual round. Absent = template.")
+    .optional(),
+  selected: template
+    .desc("The template on the bench, with the slug and builtin /library lists it with.")
+    .optional(),
+  draft: v
+    .union([run, contract])
+    .desc("screen run: the run open; screen contract: the contract. No slug = not kept yet.")
+    .optional(),
+  plan: v
+    .object({
+      kind: v.enum(KINDS),
+      ref: v.string().desc("The template or run slug it stages.").optional(),
+      implicit: v.boolean().desc("The buffer's own set, played without staging.").optional(),
+      name: v.string(),
+      sub: v.string(),
+      legs: v.array(v.object({ name: v.string(), kind: v.string() })),
+    })
+    .desc("The session the pregame offers, before it is staged.")
+    .optional(),
+  stakes: v.array(v.enum(Object.keys(STAKES))).desc("The stakes picked on the pregame.").optional(),
+};
+
+export const paused = v
+  .object({
+    templates: v.array(v.string()).desc("Templates switched off: kept, but no longer offered to runs.").optional(),
+    runs: v.array(v.string()).desc("Runs switched off: kept, but gone from home and the sensei's shelf.").optional(),
+    contracts: v.array(v.string()).desc("Contracts switched off: kept, but gone from home and the sensei's shelf.").optional(),
+  })
+  .desc("The learner's switches over the library: what is listed here is off.");
+
+export const ran = v
+  .object({
+    kind: v.enum(KINDS),
+    ref: v.string().optional(),
+    name: v.string(),
+    legs: v.integer({ minimum: 0 }),
+    clean: v.integer({ minimum: 0 }),
+  })
+  .desc("A finished session, as pio eats it.");

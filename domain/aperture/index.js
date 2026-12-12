@@ -1,6 +1,7 @@
 import { Aperture, fromm, object } from "@vivalence/typology";
 import { is } from "@vivalence/typology";
 import { LANGUAGE } from "../schematics.js";
+import * as annotation from "../annotation.js";
 
 const languages = (ctx) => {
   const declared = ctx.statics?.language ?? {};
@@ -33,6 +34,15 @@ export const aperture = new Aperture()
 
   .open("/pick/literal/byStrength", async (input, ctx) => {
     return ctx.entities.literal.byStrength(input.where, { limit: input.limit || 10, blacklist: input.blacklist });
+  })
+
+  .open("/annotate/text", async (input, ctx) => {
+    return annotation.annotate(
+      "nlp" in ctx.providers
+        ? await ctx.providers.nlp({ text: input.text })
+        : annotation.split(input.text),
+      await ctx.entities.literal.find({ traits: "TRANSLATED" }),
+    );
   })
 
   .open("/review/literal", async (input, ctx) => {

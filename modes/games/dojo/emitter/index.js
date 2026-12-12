@@ -8,6 +8,7 @@ import { symbols } from "./symbols.js";
 import { knowables } from "./knowables.js";
 import { conjugations } from "./conjugations.js";
 import { generate } from "./generate.js";
+import { session } from "./session.js";
 
 const thread = v.string().desc("Binds the emitted buffer to the caller's thread.").optional();
 
@@ -62,7 +63,15 @@ const GENERATE_INPUT = v.object({
   ...types.AXES,
 });
 
+const SESSION_INPUT = v.object({
+  kind: v.enum(types.KINDS),
+  ref: v.string().desc("A template or run slug."),
+  stakes: v.array(v.enum(Object.keys(types.STAKES))).desc("Axis overrides laid over every leg.").optional(),
+  thread,
+});
+
 export const emitter = new Vector()
+  .open({ nature: "/session", input: SESSION_INPUT }, session)
   .open({ nature: "/literals", input: LITERALS_INPUT }, literals)
   .open({ nature: "/literal", input: LITERALS_INPUT }, literals)
   .open({ nature: "/feed", input: FEED_INPUT }, feed)

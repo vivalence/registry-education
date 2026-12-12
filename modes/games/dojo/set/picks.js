@@ -15,6 +15,11 @@ export const count = (ctx, where) => {
   return repository.count(resolved(repository, compile(where)));
 };
 
+export const vocabulary = async (ctx, where) =>
+  (
+    await ctx.entities.literal.find(compile(where), { fields: ["id"] })
+  ).map((literal) => literal.id);
+
 const stream = (method) => async (ctx, clause, { blacklist, limit }) => ({
   literals: await ctx.entities.literal[method](compile(clause.where), {
     limit,

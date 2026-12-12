@@ -89,7 +89,7 @@
   }
   .form {
     font-family: var(--font-family-serif-heading);
-    font-size: var(--font-size-lg);
+    font-size: var(--size-type-lg);
     line-height: 1.15;
     color: var(--signal-caution-ink);
   }
@@ -98,7 +98,7 @@
   }
   .gloss {
     font-family: var(--font-family-code);
-    font-size: var(--font-size-2xs);
+    font-size: var(--size-type-2xs);
     color: var(--text-light);
   }
   .input {
@@ -113,7 +113,7 @@
       padding: 0.5rem 0.625rem;
     }
     .form {
-      font-size: var(--font-size-md);
+      font-size: var(--size-type-md);
     }
   }
 </style>

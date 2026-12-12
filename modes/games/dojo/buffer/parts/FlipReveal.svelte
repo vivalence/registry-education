@@ -29,7 +29,7 @@
   }
   .label {
     font-family: var(--font-family-code);
-    font-size: var(--font-size-xs);
+    font-size: var(--size-type-xs);
     color: var(--text-light);
   }
   .row {
@@ -43,14 +43,14 @@
   }
   .answer {
     font-family: var(--font-family-serif-heading);
-    font-size: var(--font-size-xl);
+    font-size: var(--size-type-xl);
     color: var(--signal-primary-ink);
     margin: 0;
     line-height: 1.2;
   }
   .example {
     font-family: var(--font-family-serif-heading);
-    font-size: var(--font-size-base);
+    font-size: var(--size-type-md);
     color: var(--text-light);
     font-style: italic;
     margin: 0.75rem 0 0 0;

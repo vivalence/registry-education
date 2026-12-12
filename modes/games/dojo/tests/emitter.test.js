@@ -110,9 +110,9 @@ specimen.describe("dojo emitter", () => {
     });
   });
 
-  specimen.it("emit.write.literals folds the preset under caller input", async () => {
+  specimen.it("emit.drill.literals folds the preset under caller input", async () => {
     await scenario.scoped(async () => {
-      const result = await scenario.mode.emit.write.literals({
+      const result = await scenario.mode.emit.drill.literals({
         literal: scenario.fixtures.hello,
         recall: "LEARNING",
       });
@@ -122,28 +122,12 @@ specimen.describe("dojo emitter", () => {
     });
   });
 
-  specimen.it("emit.shadow.literals carries the preview axis, caller override wins", async () => {
+  specimen.it("emit.literal under PICK stamps a target and options", async () => {
     await scenario.scoped(async () => {
-      const shadowed = emitted(
-        await scenario.mode.emit.shadow.literals({ literal: scenario.fixtures.hello }),
-      )[0];
-      specimen.expect(shadowed.data.preview.speed.rate).toBe("NORMAL");
-
-      const overridden = emitted(
-        await scenario.mode.emit.shadow.literals({
-          literal: scenario.fixtures.hello,
-          preview: { speed: { rate: "SLOW" } },
-        }),
-      )[0];
-      specimen.expect(overridden.data.preview.speed.rate).toBe("SLOW");
-    });
-  });
-
-  specimen.it("emit.recognize.literal stamps a target and options", async () => {
-    await scenario.scoped(async () => {
-      const result = await scenario.mode.emit.recognize.literal({
+      const result = await scenario.mode.emit.literal({
         literal: scenario.fixtures.hello,
         recall: "LEARNING",
+        gameplay: "PICK",
       });
       const [buffer] = emitted(result);
       specimen.expect(buffer.data.gameplay).toBe("PICK");
@@ -178,17 +162,6 @@ specimen.describe("dojo emitter", () => {
       );
       specimen.expect(buffer.data.gameplay).toBe("TYPE");
       specimen.expect(buffer.literals.getItems()[0].ontology).toBe("conjugation");
-    });
-  });
-
-  specimen.it("emit.conjugate.feed is the table preset — conjugation rows only", async () => {
-    await scenario.scoped(async () => {
-      const [buffer] = emitted(await scenario.mode.emit.conjugate.feed({}));
-      specimen.expect(buffer.data.set[0].where).toEqual({ ontology: "conjugation" });
-      specimen.expect(buffer.data.gameplay).toBe("CONJUGATE");
-      specimen.expect(buffer.data.recall).toBe("LEARNING");
-      specimen.expect(buffer.literals.getItems().every(fold.table)).toBe(true);
-      specimen.expect(buffer.data.knowables ?? []).toEqual([]);
     });
   });
 

@@ -35,7 +35,7 @@
     onphase,
     sound,
     onsound,
-    onchrome,
+    onquit,
     retain = false,
   } = $props();
 
@@ -72,7 +72,9 @@
   const span = $derived(previewing ? speed.base + answerLength * speed.multiplier : 0);
 
   const cellsFor = (list) => list.map(() => ({ typed: "", signal: null, first: null, committed: false, corrected: false }));
-  const recallsFor = (list) => list.map(() => knowables.recallFor(axes.recall));
+  const mixed = $derived(axes.paradigm === "MIXED");
+  const recallsFor = (list) => list.map(() => (mixed ? knowables.recallFor(axes.recall) : recall));
+  const sessionFor = (list) => (mixed ? streak.scramble(streak.begin(list, 0)) : streak.begin(list, 0));
 
   let phase = $state(previewing ? "preview" : "recall");
   let typed = $state("");
@@ -83,7 +85,7 @@
   let result = $state(null);
   let hinted = $state(false);
   let cells = $state(cellsFor(tokens));
-  let cellSession = $state(streak.begin(tokens, 0));
+  let cellSession = $state(sessionFor(tokens));
   let recalls = $state(recallsFor(tokens));
   let editing = $state(null);
   let peeked = $state(previewing);
@@ -116,7 +118,7 @@
     result = null;
     hinted = false;
     cells = cellsFor(tokens);
-    cellSession = streak.begin(tokens, 0);
+    cellSession = sessionFor(tokens);
     recalls = recallsFor(tokens);
     editing = null;
     peeked = previewing;
@@ -370,7 +372,7 @@
       onhint={() => (hinted = !hinted)}
       {sound}
       {onsound}
-      {onchrome} />
+      {onquit} />
 
     {#if table}
       <Table
@@ -409,7 +411,7 @@
   {#snippet controls()}
     {@const typing = gameplay === "TYPE" || table}
     <div class="stack">
-      <div class="entry" class:quiet={!typing}>
+      <div class="answerbar" class:quiet={!typing}>
         <TypeInput
           value={typed}
           submitted={phase === "feedback" && editing == null}
@@ -461,30 +463,40 @@
     flex-direction: column;
     gap: 0.625rem;
   }
-  .stack .entry {
+  .stack .answerbar {
     display: flex;
     gap: 0.625rem;
     align-items: center;
   }
-  .stack .entry.quiet {
+  .stack .answerbar.quiet {
     opacity: 0.55;
   }
   .stack .row {
     display: flex;
     gap: 0.625rem;
   }
+  :global(.dojo .desk .desk-stage) {
+    padding: 2rem 0;
+  }
+  :global(.dojo .desk .desk-controls) {
+    padding: 0.75rem 0 0;
+  }
   :global(.desk.dense .desk-stage) {
-    padding: 0.875rem 1rem;
+    padding: 1.25rem 0 1rem;
   }
   :global(.desk.dense .desk-controls) {
-    padding: 0.5rem 1rem;
+    padding: 0.625rem 0 0;
+  }
+  :global(.desk.dense) .btn {
+    min-height: 44px;
+    font-size: var(--size-type-sm);
   }
   .judging {
     display: flex;
     align-items: center;
     gap: 0.5rem;
     font-family: var(--font-family-code);
-    font-size: var(--font-size-sm);
+    font-size: var(--size-type-sm);
     color: var(--signal-primary-ink);
     margin-top: 1.5rem;
   }
@@ -494,7 +506,7 @@
     padding: 0.75rem 0.5rem;
     border-radius: 0.5rem;
     border: none;
-    font-size: var(--font-size-md);
+    font-size: var(--size-type-md);
     font-weight: 600;
     cursor: pointer;
     font-family: var(--font-family-sans-text);

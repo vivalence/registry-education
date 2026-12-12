@@ -14,7 +14,7 @@ specimen.afterAll(async () => await scenario?.orm?.close());
 specimen.describe("tools — the vector and its four routes", () => {
   specimen.it("exposes progress · lookup · queue · review, each with an input schema on the wire", () => {
     const stripped = shape.strip(scenario.domain.tools);
-    specimen.expect(Object.keys(stripped.branches).sort()).toEqual(["literal", "lookup", "progress", "queue", "review", "scale", "symbol"]);
+    specimen.expect(Object.keys(stripped.branches).sort()).toEqual(["assessment", "literal", "lookup", "note", "progress", "queue", "review", "scale", "symbol"]);
     for (const name of ["lookup", "progress", "queue", "review"]) {
       specimen.expect(stripped.branches[name].effect?.input?.type).toBe("object");
       specimen.expect(typeof scenario.tools[`/${name}`]).toBe("function");
@@ -159,5 +159,32 @@ specimen.describe("tools — progress", () => {
     specimen.expect(out.message).toMatch(/learning 2/);
     specimen.expect(out.message).toMatch(/1 due for review/);
     specimen.expect(out.message).toContain("Weakest words:");
+  });
+});
+
+specimen.describe("tools — assessment, before any review", () => {
+  const held = () => scenario.scoped(() => scenario.daemon.entities.note.find({ slug: "assessment" }));
+  const observation = "Asks for slower speech.";
+  const body = "Provisionally A1.";
+
+  specimen.it("note creates the assessment under the ambient user and daemon, and appends", async () => {
+    await scenario.scoped(async (em) => {
+      em.remove(await scenario.daemon.entities.note.find({ slug: "assessment" }));
+      await em.flush();
+    });
+    const output = await scenario.invoke("/assessment/note", { note: observation });
+    const [assessment] = await held();
+    specimen.expect(output.note.map((note) => note.id)).toEqual([assessment.id]);
+    specimen.expect(assessment.user.id).toBe(scenario.fixtures.user.id);
+    specimen.expect(assessment.daemon.slug).toBe(scenario.daemon.slug);
+    specimen.expect(assessment.traits).toEqual(["MEASURED", "ASSESSED", "STREAK"]);
+    specimen.expect(assessment.trait.ASSESSED).toEqual({ body: "", notes: [observation] });
+  });
+
+  specimen.it("write rewrites the body of that same assessment, the notes stay", async () => {
+    await scenario.invoke("/assessment/write", { body });
+    const all = await held();
+    specimen.expect(all.length).toBe(1);
+    specimen.expect(all[0].trait.ASSESSED).toEqual({ body, notes: [observation] });
   });
 });

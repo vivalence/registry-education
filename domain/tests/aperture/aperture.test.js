@@ -196,3 +196,74 @@ specimen.describe("domain aperture — /language", () => {
     }
   });
 });
+
+specimen.describe("domain aperture — /annotate/text", () => {
+  const form = (literal) => literal.trait.TRANSLATED.learning;
+
+  specimen.it("a token holds the literal of its form whatever its case, an unknown word is bare, a one-word sentence carries its slug", async () => {
+    const { hello, thanks, goodbye } = scenario.fixtures;
+    const loud = form(hello).toUpperCase();
+    const annotated = await call("/annotate/text", { text: `${loud}, ${form(thanks)} amigo! ${form(goodbye)}.` });
+    specimen.expect(annotated).toEqual([
+      {
+        form: `${loud} ${form(thanks)} amigo`,
+        tokens: [
+          { index: 0, form: loud, literal: hello.slug },
+          { index: 1, form: form(thanks), literal: thanks.slug },
+          { index: 2, form: "amigo" },
+        ],
+      },
+      { form: form(goodbye), literal: goodbye.slug, tokens: [{ index: 0, form: form(goodbye), literal: goodbye.slug }] },
+    ]);
+  });
+
+  specimen.it("a sentence that is a literal carries its slug, and its tokens answer as its own ANNOTATED.tokens do", async () => {
+    const { sentence, please } = scenario.fixtures;
+    const annotated = await call("/annotate/text", { text: `¡${form(sentence)}! ${form(please)}.` });
+    specimen.expect(annotated).toEqual([
+      {
+        form: form(sentence),
+        literal: sentence.slug,
+        tokens: sentence.trait.ANNOTATED.tokens.map((token, index) => ({ index, form: token.form, ...("literal" in token && { literal: token.literal }) })),
+      },
+      { form: form(please), literal: please.slug, tokens: form(please).split(" ").map((word, index) => ({ index, form: word })) },
+    ]);
+  });
+
+  specimen.it("a form several literals hold answers candidates; the daemon's nlp narrows it by kind", async () => {
+    const { chamo, mode, daemon } = scenario.fixtures;
+    const twin = `${chamo.slug.split(".")[0]}.noun`;
+    await scenario.scoped(async (em) => {
+      scenario.daemon.entities.literal.create({ slug: twin, mode, daemon, ontology: "word", traits: ["TRANSLATED"], trait: { TRANSLATED: { known: "call", learning: form(chamo) } }, symbol: {} });
+      await em.flush();
+    });
+    const [unparsed] = await call("/annotate/text", { text: form(chamo) });
+    specimen.expect(unparsed.tokens.map((token) => token.candidates.toSorted())).toEqual([[twin, chamo.slug].toSorted()]);
+
+    const before = scenario.daemon.providers;
+    scenario.daemon.providers = { nlp: async ({ text }) => [[{ token: text, lemma: "chamar", upos: "VERB" }]] };
+    try {
+      const [parsed] = await call("/annotate/text", { text: form(chamo) });
+      specimen.expect(parsed.tokens).toEqual([{ index: 0, form: form(chamo), literal: chamo.slug }]);
+    } finally {
+      scenario.daemon.providers = before;
+    }
+  });
+
+  specimen.it("a tag no literal's kind answers to narrows nothing", async () => {
+    const { hello, mode, daemon } = scenario.fixtures;
+    const twin = `${hello.slug}.interjection`;
+    await scenario.scoped(async (em) => {
+      scenario.daemon.entities.literal.create({ slug: twin, mode, daemon, ontology: "word", traits: ["TRANSLATED"], trait: { TRANSLATED: { known: "hello", learning: form(hello) } }, symbol: {} });
+      await em.flush();
+    });
+    const before = scenario.daemon.providers;
+    scenario.daemon.providers = { nlp: async ({ text }) => [[{ token: text, lemma: "olá", upos: "PROPN" }]] };
+    try {
+      const [parsed] = await call("/annotate/text", { text: form(hello) });
+      specimen.expect(parsed.tokens.map((token) => token.candidates.toSorted())).toEqual([[hello.slug, twin].toSorted()]);
+    } finally {
+      scenario.daemon.providers = before;
+    }
+  });
+});

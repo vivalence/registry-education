@@ -62,7 +62,7 @@
 </script>
 
 <input
-  class="field"
+  class="typing"
   class:locked={submitted}
   class:passive
   class:missed
@@ -98,7 +98,7 @@
 {/if}
 
 <style>
-  .field {
+  .typing {
     flex: 1;
     min-width: 0;
     min-height: 64px;
@@ -107,22 +107,22 @@
     border: 1px solid var(--boundary);
     background: color-mix(in srgb, var(--plane-lift) 50%, var(--plane));
     color: var(--text-strong);
-    font-size: var(--font-size-base);
+    font-size: var(--size-type-md);
     font-family: var(--font-family-serif-heading);
     outline: none;
     box-sizing: border-box;
   }
-  .field::placeholder {
+  .typing::placeholder {
     color: var(--text-light);
   }
-  .field.locked:not(.missed):not(.landed) {
+  .typing.locked:not(.missed):not(.landed) {
     color: var(--text-light);
   }
-  .field.passive {
+  .typing.passive {
     min-height: 44px;
     padding: 0.5rem 1rem;
     font-family: var(--font-family-code);
-    font-size: var(--font-size-xs);
+    font-size: var(--size-type-xs);
     caret-color: transparent;
   }
   .check {
@@ -130,11 +130,11 @@
     user-select: none;
     -webkit-user-select: none;
   }
-  .field.missed {
+  .typing.missed {
     color: var(--signal-negative-ink);
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--signal-negative-ink) 28%, transparent);
   }
-  .field.landed {
+  .typing.landed {
     color: var(--signal-positive-ink);
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--signal-positive-ink) 22%, transparent);
   }
@@ -142,7 +142,7 @@
     min-height: 64px;
     padding: 0.75rem 2.25rem;
     border-radius: 0.5rem;
-    font-size: var(--font-size-md);
+    font-size: var(--size-type-md);
     font-weight: 600;
     cursor: pointer;
     font-family: var(--font-family-sans-text);
@@ -169,9 +169,14 @@
     background: var(--signal-positive-tint);
     color: var(--signal-positive-ink);
   }
-  @media (max-width: 640px) {
-    .btn {
-      padding: 0.75rem 1.25rem;
-    }
+  :global(.desk.dense) .typing:not(.passive) {
+    min-height: 44px;
+    padding: 0.5rem 0.75rem;
+    font-size: var(--size-type-sm);
+  }
+  :global(.desk.dense) .btn {
+    min-height: 44px;
+    padding: 0.5rem 1rem;
+    font-size: var(--size-type-sm);
   }
 </style>

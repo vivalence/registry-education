@@ -10,7 +10,7 @@ specimen.describe("domain module — what the runtime mounts", () => {
   specimen.it("manifest is a TOOLING, EXPOSED domain named language-learning", () => {
     specimen.expect(domain.manifest.type).toBe("domain");
     specimen.expect(domain.manifest.slug).toBe("language-learning");
-    specimen.expect([...domain.manifest.traits].sort()).toEqual(["EXPOSED", "TOOLING"]);
+    specimen.expect([...domain.manifest.traits].sort()).toEqual(["EXPOSED", "PRIMER", "TOOLING"]);
   });
 
   specimen.it("exports traits per kind and a twitch — no entities, no class, no table", () => {
@@ -18,8 +18,8 @@ specimen.describe("domain module — what the runtime mounts", () => {
     specimen.expect(Object.keys(domain.traits).sort()).toEqual(["literal", "note", "symbol"]);
     specimen.expect(domain.traits.literal.map((held) => held.name)).toEqual(["RETAINED", "ANNOTATED", "RANKED", "TRANSLATED", "EXEMPLIFIED", "VOCALIZED", "CONJUGATED"]);
     specimen.expect(domain.traits.symbol).toEqual([]);
-    specimen.expect(domain.traits.note.map((held) => held.name)).toEqual(["RETAINED", "TRACED"]);
-    for (const held of [...domain.traits.literal, ...domain.traits.note]) specimen.expect(Object.keys(held).sort()).toEqual(["entity", "name", "repository", "schematic"]);
+    specimen.expect(domain.traits.note.map((held) => held.name)).toEqual(["RETAINED", "TRACED", "MEASURED", "ASSESSED", "STREAK"]);
+    for (const held of [...domain.traits.literal, ...domain.traits.note]) specimen.expect(Object.keys(held).sort()).toEqual(["entity", "name", "repository", "schematic", ...("twitch" in held ? ["twitch"] : [])]);
     specimen.expect(domain.twitch).toBeInstanceOf(Vector);
   });
 
@@ -28,7 +28,7 @@ specimen.describe("domain module — what the runtime mounts", () => {
     specimen.expect(Object.keys(routes.branches.pick.branches.literal.branches).sort()).toEqual(["byStatus", "byStrength", "due", "feed", "novel"]);
     specimen.expect(Object.keys(routes.branches.review.branches)).toEqual(["literal"]);
     specimen.expect(Object.keys(routes.branches.scale.branches)).toEqual(["literal"]);
-    specimen.expect(Object.keys(shape.strip(domain.tools).branches).sort()).toEqual(["literal", "lookup", "progress", "queue", "review", "scale", "symbol"]);
+    specimen.expect(Object.keys(shape.strip(domain.tools).branches).sort()).toEqual(["assessment", "literal", "lookup", "note", "progress", "queue", "review", "scale", "symbol"]);
     specimen.expect(domain.resolve).toBeUndefined();
   });
 });

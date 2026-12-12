@@ -59,7 +59,7 @@
           <span class="ask">correct it — {expected(index)}</span>
         {:else if current}
           {#if listening}
-            {#if fileOf(token.asset)}<Asset file={fileOf(token.asset)} variant="inline" autoplay={true} />{/if}
+            {#if fileOf(token.asset)}<Asset file={fileOf(token.asset)} variant="dot" autoplay={true} />{/if}
           {:else}
             <span class="ask">{asked(index)}</span>
             {#if recalls[index] === "KNOWN" && fileOf(token.asset)}<Asset file={fileOf(token.asset)} variant="dot" autoplay={true} />{/if}
@@ -110,33 +110,37 @@
 
 <style>
   .table {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr) auto;
     width: 100%;
     min-width: 0;
     margin-top: 0.5rem;
+    overflow: hidden;
+    border: 1px solid var(--boundary);
+    border-radius: var(--shape-radius-card);
+    background: var(--plane-lift);
   }
   .cell-row {
+    grid-column: 1 / -1;
     display: grid;
-    grid-template-columns: minmax(6rem, 9rem) 1fr auto;
-    gap: 0 0.75rem;
+    grid-template-columns: subgrid;
+    gap: 0 1rem;
     align-items: center;
-    padding: 0.45rem 0.75rem;
-    border-radius: 0.375rem;
-    background: color-mix(in srgb, var(--plane-lift) 40%, transparent);
+    height: 3.25rem;
+    padding: 0 0.875rem;
+    border-top: 1px solid var(--divider);
     transition: background 0.15s;
-    min-height: 2.4rem;
+    box-sizing: border-box;
   }
-  .cell-row:nth-child(odd) {
-    background: color-mix(in srgb, var(--plane-lift) 65%, transparent);
+  .cell-row:first-child {
+    border-top: 0;
   }
   .cell-row.current {
-    background: color-mix(in srgb, var(--signal-primary-tint) 25%, transparent);
-    outline: 1px solid color-mix(in srgb, var(--signal-primary-ink) 30%, transparent);
+    background: var(--signal-primary-tint);
+    box-shadow: inset 3px 0 0 var(--signal-primary);
   }
   .cell-row.editing {
-    outline: 1px solid var(--signal-caution-ink);
+    box-shadow: inset 3px 0 0 var(--signal-caution-ink);
   }
   .cell-row.ok {
     background: color-mix(in srgb, var(--signal-positive-tint) 20%, transparent);
@@ -146,20 +150,18 @@
   }
   .who {
     font-family: var(--font-family-code);
-    font-size: var(--font-size-xs);
+    font-size: var(--size-type-xs);
     color: var(--text-light);
     white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
   .cell {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     gap: 0.6rem;
     min-width: 0;
     overflow: hidden;
     font-family: var(--font-family-serif-heading);
-    font-size: var(--font-size-base);
+    font-size: var(--size-type-md);
     line-height: 1.35;
   }
   .ask {
@@ -168,7 +170,7 @@
   }
   .blank {
     font-family: var(--font-family-code);
-    font-size: var(--font-size-sm);
+    font-size: var(--size-type-sm);
     color: var(--text-light);
     opacity: 0.5;
   }
@@ -193,7 +195,7 @@
   }
   .gloss {
     font-family: var(--font-family-sans-text);
-    font-size: var(--font-size-xs);
+    font-size: var(--size-type-xs);
     color: var(--text-light);
   }
   .tail {
@@ -210,19 +212,19 @@
   .summary {
     margin: 0.9rem 0 0 0;
     font-family: var(--font-family-code);
-    font-size: var(--font-size-xs);
+    font-size: var(--size-type-xs);
     color: var(--text-light);
   }
-  @media (max-width: 640px) {
+  @container (width < 700px) {
     .cell-row {
-      grid-template-columns: minmax(3.5rem, 5.5rem) 1fr auto;
-      padding: 0.4rem 0.5rem;
+      gap: 0 0.75rem;
+      padding: 0 0.75rem;
     }
     .cell {
       font-family: var(--font-family-sans-text);
     }
     .who {
-      font-size: var(--font-size-2xs);
+      font-size: var(--size-type-2xs);
     }
   }
 </style>

@@ -3,6 +3,50 @@ import * as hal from "../hal/index.js";
 import * as types from "../types.js";
 import * as fold from "../fold.js";
 import { resolve, projection, count } from "../set/index.js";
+import * as library from "../session/library.js";
+import * as stage from "../session/stage.js";
+import * as pio from "../session/pio.js";
+import { measure } from "../contract/measure.js";
+
+const DAY = 86_400_000;
+
+const since = v.string().desc("ISO start of the learner's day: contract windows are read from it.").optional();
+
+const KEEP_INPUT = v.object({
+  kind: v.enum(Object.keys(library.TRAIT)).desc("template · run · contract."),
+  slug: v.string({ minLength: 1 }).desc("The note to overwrite. Omit = a new one.").optional(),
+  body: v.any().desc("The template, run or contract, checked against its schema."),
+});
+
+export const DROP_INPUT = v.object({ slug: v.string().desc("A template, run or contract note.") });
+
+const ACTIVATE_INPUT = v.object({
+  kind: v.enum(Object.keys(library.TRAIT)).desc("template · run · contract."),
+  slug: v.string().desc("Built in or kept."),
+  active: v.boolean().desc("false switches it off: it stays in the library, marked active: false, and drops out of home, the run shelf and the sensei's shelf."),
+});
+
+const MEASURE_INPUT = v.object({
+  contract: types.contract.desc("A contract in the making — measured as it stands.").optional(),
+  slugs: v.array(v.string()).desc("Kept contracts to measure. Omit = every one.").optional(),
+  since,
+});
+
+const STAGE_INPUT = v.object({
+  buffer: v.string().desc("The dojo buffer the session is staged on."),
+  kind: v.enum(types.KINDS),
+  ref: v.string().desc("A template or run slug.").optional(),
+  template: types.template.desc("quick: a template in the making, played as it stands.").optional(),
+  stakes: v.array(v.enum(Object.keys(types.STAKES))).desc("Axis overrides laid over every leg.").optional(),
+});
+
+const ADVANCE_INPUT = v.object({
+  buffer: v.string().desc("The dojo buffer whose leg just ended."),
+  at: v.integer({ minimum: 0 }).desc("The leg the result is for — a stale advance is ignored.").optional(),
+  result: types.result,
+});
+
+const PIO_INPUT = v.object({});
 
 const JUDGE_INPUT = v.object({
   typed: v.string().desc("What the learner wrote."),
@@ -122,7 +166,63 @@ const rows = (resolved) => ({
   total: resolved.literals.length + resolved.knowables.length,
 });
 
+const mount = async (ctx, buffer, settled) => {
+  if (settled.data) {
+    buffer.literals.set(settled.literals);
+    buffer.symbols.set(await ctx.entities.symbol.findByIdentifiers(settled.symbols));
+    buffer.data = { ...settled.data, ...object.pluck(buffer.data, Object.keys(types.SCREEN)) };
+  } else {
+    const { round, ...rest } = buffer.data ?? {};
+    buffer.data = { ...rest, session: settled.session };
+  }
+  await ctx.entities.em.flush();
+  return buffer;
+};
+
 export const aperture = new Vector()
+  .open({ nature: "/library" }, (ctx) => library.library(ctx))
+
+  .open({ nature: "/keep", input: KEEP_INPUT }, (ctx) => library.keep(ctx, ctx.input))
+
+  .open({ nature: "/drop", input: DROP_INPUT }, (ctx) => library.drop(ctx, ctx.input))
+
+  .open({ nature: "/activate", input: ACTIVATE_INPUT }, (ctx) => library.activate(ctx, ctx.input))
+
+  .open({ nature: "/measure", input: MEASURE_INPUT }, async (ctx) => {
+    const { contract, slugs, since: day } = ctx.input;
+    if (contract) return [await measure(ctx, contract, { since: day })];
+    const kept = (await library.library(ctx)).contracts.filter((entry) => !slugs?.length || slugs.includes(entry.slug));
+    const readings = [];
+    for (const entry of kept) readings.push({ slug: entry.slug, name: entry.name, ...(await measure(ctx, entry, { since: day })) });
+    return readings;
+  })
+
+  .open({ nature: "/pio", input: PIO_INPUT }, async (ctx) => {
+    const [assessment, notes] = await Promise.all([
+      ctx.entities.note.findOne({ slug: "assessment" }),
+      ctx.entities.note.find({ traits: "RAN", mode: library.modeOf(ctx) }, { orderBy: { createdAt: "asc" } }),
+    ]);
+    const held = (name) => (assessment?.traits?.includes(name) ? ctx.entities.note.claim(assessment, name) : null);
+    const ran = notes.map((note) => ({ ...note.trait.RAN, at: new Date(note.createdAt).toISOString() }));
+    return pio.rollup({ measured: held("MEASURED"), streak: held("STREAK"), ran });
+  })
+
+  .open({ nature: "/stage", input: STAGE_INPUT }, async (ctx) => {
+    const buffer = await held(ctx);
+    const planned = await stage.plan(ctx, ctx.input);
+    if (!planned)
+      throw new ValidationError([{ message: `nothing to stage for ${ctx.input.kind} ${ctx.input.ref ?? ""}`.trim() }], "/stage");
+    return mount(ctx, buffer, await stage.settle(ctx, { ...planned, at: 0, results: [], phase: "playing" }));
+  })
+
+  .open({ nature: "/advance", input: ADVANCE_INPUT }, async (ctx) => {
+    const buffer = await held(ctx);
+    const current = buffer.data?.session ?? stage.implicit(buffer.data ?? {});
+    if (current.phase === "done" || (ctx.input.at != null && ctx.input.at !== current.at)) return buffer;
+    const session = { ...current, results: [...current.results, ctx.input.result], at: current.at + 1 };
+    return mount(ctx, buffer, await stage.settle(ctx, session));
+  })
+
   .open({ nature: "/resolve", input: RESOLVE_INPUT }, async (ctx) => {
     const resolved = await resolve(
       ctx,
@@ -140,7 +240,8 @@ export const aperture = new Vector()
     const buffer = await held(ctx);
     const set = ctx.input.set ?? buffer.data?.set ?? [];
     buffer.data = {
-      ...object.pluck(buffer.data ?? {}, ["knowables", "target", "round"]),
+      ...object.pluck(buffer.data ?? {}, ["knowables", "target", "round", "session"]),
+      ...object.pluck(buffer.data, Object.keys(types.SCREEN)),
       ...object.pluck(ctx.input, types.SETUP),
       set,
     };

@@ -5,6 +5,9 @@ import { preset } from "./preset.js";
 import { conjugations } from "./conjugations.js";
 import { generate } from "./generate.js";
 import { symbols } from "./symbols.js";
+import { session } from "./session.js";
+import { keep } from "./keep.js";
+import { drop } from "./drop.js";
 
 const AXES = object.pluck(types.AXES, types.SETUP);
 
@@ -21,7 +24,7 @@ export const tools = new Vector().open(
       "touching the retention), a symbol scope (drawn from the corpus, AND per symbol), or the plain memory feed. " +
       "When the material exists in the corpus, PIN it — pinned slugs rep against the learner's real " +
       "retention; authored pairs leave no history. Author only what the corpus lacks. " +
-      "Every axis the drawer offers rides here too — recall, gameplay, prompt, greedy, random, preview, " +
+      "Every axis rides here too — recall, gameplay, prompt, greedy, random, preview, " +
       "streak, anhieb, continuous, limit, forgiving. Defaults are TYPE gameplay, TEXT prompt, a single pass; " +
       "set streak for consecutive-success mastery, limit for a hard cutoff, prompt AUDIO only when the " +
       "material is vocalized. Keep count small — two or three fresh items beat nine stale ones.",
@@ -84,4 +87,7 @@ export const tools = new Vector().open(
   .graft(preset)
   .graft(conjugations)
   .graft(generate)
-  .graft(symbols);
+  .graft(symbols)
+  .graft(session)
+  .graft(keep)
+  .graft(drop);

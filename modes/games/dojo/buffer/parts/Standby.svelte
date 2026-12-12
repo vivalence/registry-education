@@ -36,7 +36,6 @@
 <style>
   .standby {
     width: 100%;
-    max-width: 560px;
     box-sizing: border-box;
     border: 1px solid var(--boundary);
     border-radius: 0.625rem;
@@ -49,24 +48,23 @@
   }
   .kicker {
     font-family: var(--font-family-code);
-    font-size: var(--font-size-2xs);
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
+    font-size: var(--size-type-2xs);
+    letter-spacing: var(--shape-label-track);
+    text-transform: var(--shape-label-case);
     color: var(--text-light);
   }
   .title {
     font-family: var(--font-family-serif-heading);
-    font-size: var(--font-size-2xl);
+    font-size: var(--size-type-2xl);
     font-weight: 500;
     color: var(--text-strong);
     margin: 0.875rem 0 0 0;
   }
   .note {
     font-family: var(--font-family-sans-text);
-    font-size: var(--font-size-sm);
+    font-size: var(--size-type-sm);
     line-height: 1.6;
     color: var(--text-ink);
-    max-width: 38ch;
     margin: 0.625rem auto 0 auto;
   }
   .facts {
@@ -78,7 +76,7 @@
   }
   .fact {
     font-family: var(--font-family-code);
-    font-size: var(--font-size-xs);
+    font-size: var(--size-type-xs);
     color: var(--text-light);
     white-space: nowrap;
   }
@@ -89,7 +87,7 @@
     padding: 0.875rem;
     margin: 1.25rem 0 0 0;
     font-family: var(--font-family-code);
-    font-size: var(--font-size-xs);
+    font-size: var(--size-type-xs);
     color: var(--text-light);
     text-align: left;
     white-space: pre-wrap;
@@ -114,14 +112,14 @@
   }
   .stat-key {
     font-family: var(--font-family-code);
-    font-size: var(--font-size-2xs);
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    font-size: var(--size-type-2xs);
+    letter-spacing: var(--shape-label-track);
+    text-transform: var(--shape-label-case);
     color: var(--text-light);
   }
   .stat-value {
     font-family: var(--font-family-serif-heading);
-    font-size: var(--font-size-xl);
+    font-size: var(--size-type-xl);
     color: var(--text-strong);
   }
   .acts {
@@ -139,7 +137,7 @@
     background: var(--signal-primary-tint);
     color: var(--signal-primary-ink);
     font-family: var(--font-family-sans-text);
-    font-size: var(--font-size-md);
+    font-size: var(--size-type-md);
     font-weight: 600;
     cursor: pointer;
   }
@@ -149,7 +147,7 @@
     color: var(--text-light);
   }
 
-  @media (max-width: 640px) {
+  @container (width < 700px) {
     .standby {
       padding: 1.5rem;
     }

@@ -45,6 +45,13 @@ const CONJUGATION = {
 
 const TOKEN = ["slot", "form", "gloss", "literal", "person", "number", "asset", "signal"];
 
+const NUMBERS = ["singular", "plural"];
+const PERSONS = ["first", "second", "third"];
+
+const seat = (form) =>
+  NUMBERS.indexOf(form.symbol?.word?.number) * PERSONS.length +
+  PERSONS.indexOf(form.symbol?.word?.person);
+
 const named = (symbol) => symbol?.trait?.LABELED?.name ?? symbol?.slug?.split(".").pop();
 
 const labelled = (form, branch) => {
@@ -61,7 +68,8 @@ export const paradigm = (literal) => {
   const symbols = items(literal.symbols);
   const forms = Object.entries(conjugated.paradigm ?? {})
     .map(([slot, slug]) => ({ slot, form: bySlug.get(slug) }))
-    .filter((entry) => entry.form);
+    .filter((entry) => entry.form)
+    .toSorted((left, right) => seat(left.form) - seat(right.form));
   const facets = Object.entries(CONJUGATION).map(([key, prefix]) => [
     key,
     named(symbols.find((symbol) => symbol.slug.startsWith(prefix))),

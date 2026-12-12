@@ -4,6 +4,8 @@ import { atom } from "nanostores";
 import { mime, specimen } from "@vivalence/typology";
 import { tokens } from "@vivalence/dapper";
 import paladin from "@vivalence/paladin";
+import * as types from "../types.js";
+import * as stage from "../session/stage.js";
 
 const { describe, it, expect } = specimen;
 
@@ -31,15 +33,21 @@ const loaded = async () => {
 };
 
 describe("dojo view — mounted in a tty", { sanitizeResources: false, sanitizeOps: false }, () => {
-  it("T-render: a declared set idles with its summary; s commissions and deals; typing the learning face lands a review; the session is kept on the door", async () => {
+  it("T-render: a declared set plays its leg to /advance; a staged run shows its leg", async () => {
     const { module } = await loaded();
     const reviews = [];
-    const kept = [];
+    const advanced = [];
+    const literals = [literal("L1", "dog", "cane"), literal("L2", "cat", "gatto")];
     const buffer = { id: "B1", $data: atom({ set: [{ pick: "feed", limit: 2 }], gameplay: "TYPE", recall: "LEARNING", random: [] }) };
     Object.defineProperty(buffer, "data", { get: () => buffer.$data.get(), set: (value) => buffer.$data.set(value) });
     const routes = {
-      "/commission": () => ({ id: "B1", literals: [literal("L1", "dog", "cane"), literal("L2", "cat", "gatto")], data: { knowables: [] } }),
-      "/session": (input) => (kept.push(input), { session: Boolean(input.session) }),
+      "/commission": () => ({ id: "B1", literals, data: { ...buffer.data, knowables: [] } }),
+      "/advance": (input) => {
+        advanced.push(input);
+        const implicit = stage.implicit(buffer.data);
+        const session = { ...implicit, at: 1, results: [input.result], phase: "done" };
+        return { id: "B1", data: { ...buffer.data, session } };
+      },
     };
     buffer.mode = {
       connection: { call: (path, input) => Promise.resolve(routes[path](input)) },
@@ -52,7 +60,6 @@ describe("dojo view — mounted in a tty", { sanitizeResources: false, sanitizeO
     const bag = {
       terminal: { dispatch: () => {}, client: { runtime: { entities: { file: { $entities: atom([]) } } } } },
       buffer,
-      skin: { place: "frame" },
       palette: tokens.camel("northsea", "2"),
       focused: () => true,
     };
@@ -80,9 +87,26 @@ describe("dojo view — mounted in a tty", { sanitizeResources: false, sanitizeO
     frame = setup.captureCharFrame();
     expect(frame).toContain("2/2 · word · type");
     expect(frame).toContain("cat");
-    expect(kept.at(-1).session.phase).toBe("playing");
-    expect(kept.at(-1).session.reps).toBe(1);
+    await setup.mockInput.typeText("gatto");
+    setup.mockInput.pressEnter();
+    await settle(setup);
+    setup.mockInput.pressEnter();
+    await settle(setup);
+    frame = setup.captureCharFrame();
+    const [leg] = stage.implicit(buffer.data).legs;
+    const result = { name: leg.name, reps: literals.length, reviews: reviews.length, clean: true };
+    expect(advanced).toMatchObject([{ buffer: buffer.id, at: 0, result }]);
+    expect(frame).toContain(`${leg.name} · ${advanced.length} of ${advanced.length} clean`);
     handle.destroy();
+    const [run] = Object.values(types.RUNS);
+    const legs = run.legs.map((name) => ({ name, set: [] }));
+    const session = { kind: "run", name: run.name, legs, at: 0, results: [], phase: "playing" };
+    buffer.data = { set: [], session };
+    const staged = module.default(setup.renderer.root, bag);
+    await settle(setup);
+    frame = setup.captureCharFrame();
+    expect(frame).toContain(`${run.name} · leg 1 of ${legs.length}, ${legs[0].name}`);
+    staged.destroy();
     setup.renderer.destroy();
     await Deno.remove(STORE, { recursive: true });
   });

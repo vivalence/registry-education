@@ -1,0 +1,163 @@
+{
+  "slug": "buried-hall",
+  "name": "The Buried Hall",
+  "kind": "dungeon",
+  "from": "grenen",
+  "to": "grenen",
+  "biome": "barrow",
+  "lead": "druid",
+  "sights": {
+    "dark": 2,
+    "lamp": 6
+  },
+  "members": {
+    "scholar": {
+      "mark": "P",
+      "name": "Phaidros",
+      "waypoint": "voice"
+    },
+    "enchanter": {
+      "mark": "O",
+      "name": "Oria",
+      "waypoint": "bound"
+    },
+    "algebrist": {
+      "mark": "K",
+      "name": "Kosmas",
+      "waypoint": "stair"
+    },
+    "teller": {
+      "mark": "R",
+      "name": "Rawiya",
+      "waypoint": "well"
+    }
+  },
+  "map": [
+    "###################################",
+    "#######,....#########....,...######",
+    "#S....#.....#......,#...........###",
+    "#.....+..P..+...O...#..K...~~...###",
+    "#..,..#.....#.......#......~~...###",
+    "#.....#.,...###+#####+###.......###",
+    "####+####+###.....,.....####+######",
+    "#.......#....,..........#.....#####",
+    "#.,.....+...............#..R..#####",
+    "#.......#....###G####...+....,#####",
+    "#########....#.....,#...#.....#####",
+    "#########....#..~~~.#...###########",
+    "#########,...#.~~E~~#....,..=======",
+    "#########....#..~~~.#...###########",
+    "###################################"
+  ],
+  "steps": [
+    {
+      "type": "waypoint",
+      "slug": "dark",
+      "beat": "dark",
+      "grants": []
+    },
+    {
+      "type": "stretch",
+      "slug": "names-1",
+      "lesson": {
+        "symbol": "trail.buried-hall.names-1",
+        "hold": 5
+      }
+    },
+    {
+      "type": "stretch",
+      "slug": "names-2",
+      "lesson": {
+        "symbol": "trail.buried-hall.names-2",
+        "hold": 5
+      }
+    },
+    {
+      "type": "waypoint",
+      "slug": "voice",
+      "beat": "talk",
+      "grants": [
+        "member.scholar",
+        "organ.lamp"
+      ]
+    },
+    {
+      "type": "stretch",
+      "slug": "hall",
+      "lesson": {
+        "symbol": "trail.buried-hall.hall",
+        "hold": 5
+      }
+    },
+    {
+      "type": "waypoint",
+      "slug": "bound",
+      "beat": "charm",
+      "grants": [
+        "member.enchanter"
+      ]
+    },
+    {
+      "type": "stretch",
+      "slug": "charms",
+      "lesson": {
+        "symbol": "trail.buried-hall.charms",
+        "hold": 5
+      }
+    },
+    {
+      "type": "waypoint",
+      "slug": "stair",
+      "beat": "mend",
+      "grants": [
+        "member.algebrist"
+      ]
+    },
+    {
+      "type": "stretch",
+      "slug": "joints",
+      "lesson": {
+        "symbol": "trail.buried-hall.joints",
+        "hold": 5
+      }
+    },
+    {
+      "type": "waypoint",
+      "slug": "well",
+      "beat": "talk",
+      "grants": [
+        "member.teller"
+      ]
+    },
+    {
+      "type": "stretch",
+      "slug": "seven",
+      "lesson": {
+        "symbol": "trail.buried-hall.seven",
+        "hold": 5
+      }
+    },
+    {
+      "type": "waypoint",
+      "slug": "warden",
+      "beat": "warden",
+      "grants": []
+    },
+    {
+      "type": "waypoint",
+      "slug": "stele",
+      "beat": "rite",
+      "grants": [
+        "area.vendsyssel",
+        "organ.quill"
+      ],
+      "sentence": "trail.buried-hall.stele"
+    },
+    {
+      "type": "waypoint",
+      "slug": "mouth",
+      "beat": "mouth",
+      "grants": []
+    }
+  ]
+}

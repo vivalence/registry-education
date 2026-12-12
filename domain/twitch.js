@@ -28,4 +28,9 @@ for (const op of ["create", "update"]) {
     entity.uses.add(missing);
     await literal.em.flush();
   });
+
+  twitch.open(`/after/note/${op}`, async (ctx) => {
+    if (!ctx.input.entity.traits.includes("RETAINED")) return;
+    await ctx.entities.note.streak(ctx.input.entity);
+  });
 }

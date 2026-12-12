@@ -449,12 +449,7 @@ specimen.describe("dojo pools", () => {
       for (const key of Object.keys(entry.axes)) specimen.expect(filled[key]).toEqual(entry.axes[key]);
       if (entry.count) specimen.expect(entry.count).toBeGreaterThanOrEqual(1);
     }
-    specimen.expect(names).toContain("write");
-    specimen.expect(names).toContain("listen");
-    specimen.expect(names).toContain("shadow");
-    specimen.expect(names).toContain("conjugate");
-    specimen.expect(types.PRESETS.conjugate.where).toEqual({ ontology: "conjugation" });
-    specimen.expect(types.PRESETS.conjugate.axes.gameplay).toBe("CONJUGATE");
+    specimen.expect(names).toEqual(["meet", "drill"]);
     specimen.expect(types.GAMEPLAYS).toContain("CONJUGATE");
   });
 
