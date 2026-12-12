@@ -10,18 +10,21 @@ const drawFrom = (options, index, random) =>
 const TABLE = "CONJUGATE";
 const CONTEXT = ["tense", "mood"];
 
-export const recalls = (recall) => pool(recall, types.RECALLS);
+export const recalls = (recall, knowable, immersed = false) =>
+  immersed && fold.table(knowable) ? ["LEARNING"] : pool(recall, types.RECALLS);
 
-export const gameplays = (gameplay, knowable) => {
+export const gameplays = (gameplay, knowable, tabled = false) => {
   const wanted = pool(gameplay, types.GAMEPLAYS);
   const feasible = fold.table(knowable) ? wanted : wanted.filter((entry) => entry !== TABLE);
+  if (tabled && feasible.includes(TABLE)) return [TABLE];
   return feasible.length ? feasible : [types.DEFAULTS.gameplay];
 };
 
-export const recallFor = (recall, index = 0, random = true) => drawFrom(recalls(recall), index, random);
+export const recallFor = (recall, knowable, immersed = false, index = 0, random = true) =>
+  drawFrom(recalls(recall, knowable, immersed), index, random);
 
-export const gameplayFor = (gameplay, knowable, index = 0, random = true) =>
-  drawFrom(gameplays(gameplay, knowable), index, random);
+export const gameplayFor = (gameplay, knowable, tabled = false, index = 0, random = true) =>
+  drawFrom(gameplays(gameplay, knowable, tabled), index, random);
 
 export const forms = (table) =>
   (table.tokens ?? []).map((token) => ({
@@ -78,7 +81,7 @@ export const DRESS = ["recall", "gameplay", "prompt"];
 const same = (a, b) => DRESS.every((key) => a?.[key] === b?.[key]);
 
 export const wardrobe = (files, axes, knowable) =>
-  recalls(axes.recall).flatMap((recall) =>
+  recalls(axes.recall, knowable, axes.immersed).flatMap((recall) =>
     (fold.table(knowable) ? [TABLE] : gameplays(axes.gameplay, knowable)).flatMap((gameplay) =>
       prompts(files, axes.prompt, knowable, axes.greedy).map((prompt) => ({ recall, gameplay, prompt })),
     ),
@@ -87,8 +90,8 @@ export const wardrobe = (files, axes, knowable) =>
 export const dressFor = (files, axes, knowable, { index = 0, random = true, worn = [] } = {}) => {
   if (!random)
     return {
-      recall: recallFor(axes.recall, index, false),
-      gameplay: fold.table(knowable) ? TABLE : gameplayFor(axes.gameplay, knowable, index, false),
+      recall: recallFor(axes.recall, knowable, axes.immersed, index, false),
+      gameplay: fold.table(knowable) ? TABLE : gameplayFor(axes.gameplay, knowable, axes.tabled, index, false),
       prompt: promptFor(files, axes.prompt, knowable, axes.greedy, index, false),
     };
   const all = wardrobe(files, axes, knowable);

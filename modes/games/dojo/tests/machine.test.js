@@ -169,9 +169,9 @@ specimen.describe("dojo randomness", () => {
   specimen.it("neither level cycles every pool in its own order and keeps the queue as drawn", () => {
     specimen.expect(types.drawing([])).toBe(false);
     specimen.expect(types.shuffling([])).toBe(false);
-    const cycled = [0, 1, 2, 3].map((index) => knowables.recallFor(POOL, index, false));
+    const cycled = [0, 1, 2, 3].map((index) => knowables.recallFor(POOL, undefined, false, index, false));
     specimen.expect(cycled).toEqual(["KNOWN", "LEARNING", "KNOWN", "LEARNING"]);
-    const games = [0, 1, 2].map((index) => knowables.gameplayFor(["TYPE", "PICK"], { ontology: "word" }, index, false));
+    const games = [0, 1, 2].map((index) => knowables.gameplayFor(["TYPE", "PICK"], { ontology: "word" }, false, index, false));
     specimen.expect(games).toEqual(["TYPE", "PICK", "TYPE"]);
     const list = [1, 2, 3, 4, 5];
     specimen.expect(knowables.order(list, [])).toEqual(list);
@@ -471,6 +471,13 @@ specimen.describe("dojo pools", () => {
       specimen.expect(["TYPE", "PICK", "FLIP"]).toContain(drawn);
     for (const drawn of draws(() => knowables.gameplayFor(undefined, table)))
       specimen.expect(types.GAMEPLAYS).toContain(drawn);
+
+    specimen.expect(draws(() => knowables.gameplayFor(["TYPE", "CONJUGATE"], table, true))).toEqual(new Set(["CONJUGATE"]));
+    specimen.expect(draws(() => knowables.gameplayFor(["TYPE", "CONJUGATE"], { ontology: "word" }, true))).toEqual(new Set(["TYPE"]));
+    specimen.expect(draws(() => knowables.gameplayFor(["TYPE"], table, true))).toEqual(new Set(["TYPE"]));
+    specimen.expect(draws(() => knowables.recallFor("KNOWN", table, true))).toEqual(new Set(["LEARNING"]));
+    specimen.expect(draws(() => knowables.recallFor("KNOWN", { ontology: "word" }, true))).toEqual(new Set(["KNOWN"]));
+    specimen.expect(draws(() => knowables.recallFor("KNOWN", table))).toEqual(new Set(["KNOWN"]));
 
     specimen.expect(knowables.surface(table, "CONJUGATE").length).toBe(1);
     const forms = knowables.surface(table, "TYPE");

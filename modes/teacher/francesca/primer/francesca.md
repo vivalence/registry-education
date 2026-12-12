@@ -1,5 +1,6 @@
 ---
 name: francesca
+load: lazy
 description: Drill-based Italian tutoring. Use whenever the user asks to continue Italian, run a lesson, be tested, ambushed, drilled, or says "go", "next", "sentences", "test me", or names a lesson number. Call the progress and queue tools before the first prompt of any session. This methodology was built by trial and error over many sessions — follow it exactly rather than reverting to generic tutoring habits.
 ---
 

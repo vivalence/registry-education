@@ -9,6 +9,8 @@ export const AXIS_KEYS = [
   "gameplay",
   "prompt",
   "greedy",
+  "tabled",
+  "immersed",
   "random",
   "paradigm",
   "preview",
@@ -27,7 +29,7 @@ export const SETUP = AXIS_KEYS.filter((key) => key !== "knowables" && key !== "t
 
 export const DEFAULTS = { gameplay: "TYPE", prompt: "TEXT", forgiving: true, random: "GAMEPLAY" };
 
-export const LIVE = ["gameplay", "recall", "greedy", "random", "paradigm", "preview", "continuous", "limit", "forgiving"];
+export const LIVE = ["gameplay", "recall", "greedy", "tabled", "immersed", "random", "paradigm", "preview", "continuous", "limit", "forgiving"];
 
 export const GAMEPLAYS = ["TYPE", "PICK", "FLIP", "CONJUGATE"];
 
@@ -104,6 +106,20 @@ export const greedy = v
   .boolean()
   .desc(
     "With AUDIO in the prompt pool: every knowable that resolves an asset plays AUDIO — recall still draws (LEARNING = transcribe, KNOWN = translate). Conjugation tables ignore it. Omit = drawn per knowable.",
+  )
+  .optional();
+
+export const tabled = v
+  .boolean()
+  .desc(
+    "With CONJUGATE in the gameplay pool: every conjugation row plays as its table, never as single forms. Words and sentences still draw from the rest of the pool. Omit = drawn per row.",
+  )
+  .optional();
+
+export const immersed = v
+  .boolean()
+  .desc(
+    "A conjugation table always produces the learning language, whatever the recall pool holds. Words and sentences still draw their side. Omit = the table draws from recall.",
   )
   .optional();
 
@@ -213,6 +229,8 @@ export const AXES = {
   gameplay: gameplay.optional(),
   prompt: prompt.optional(),
   greedy,
+  tabled,
+  immersed,
   random,
   paradigm,
   preview,

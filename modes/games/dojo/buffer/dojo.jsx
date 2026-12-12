@@ -46,7 +46,7 @@ export function Dojo(props) {
   const files = () => buffer.mode.daemon.files;
   const dresser = (list) => (index, worn) => knowables.dressFor(files(), axes(), list[index], { index, random: drawn(), worn });
   const prepare = (list) =>
-    knowables.order(list.flatMap((knowable, index) => knowables.surface(knowable, knowables.gameplayFor(axes().gameplay, knowable, index, drawn()))), axes().random);
+    knowables.order(list.flatMap((knowable, index) => knowables.surface(knowable, knowables.gameplayFor(axes().gameplay, knowable, axes().tabled, index, drawn()))), axes().random);
 
   const entry = () => streak.current(session());
   const knowable = () => (entry() === null ? null : { ...queue()[entry().index], ...streak.wearing(entry()) });

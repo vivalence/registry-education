@@ -129,6 +129,8 @@ export const dress = (axes) =>
   [
     pool(axes.gameplay, types.GAMEPLAYS).map(lower).join(" / "),
     pool(axes.prompt, types.PROMPTS).includes("AUDIO") ? (axes.greedy ? "audio first" : pool(axes.prompt, types.PROMPTS).map(lower).join(" / ")) : null,
+    axes.tabled ? "table greedy" : null,
+    axes.immersed ? "learning only" : null,
     axes.streak > 1 ? `×${axes.streak}` : null,
     axes.limit?.reps ? `${axes.limit.reps} reps` : null,
     axes.limit?.seconds ? `${Math.round(axes.limit.seconds / 60)} min` : null,

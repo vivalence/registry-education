@@ -27,7 +27,7 @@
 
   const prepare = (list) =>
     knowables.order(
-      list.flatMap((knowable, index) => knowables.surface(knowable, knowables.gameplayFor(axes.gameplay, knowable, index, drawn()))),
+      list.flatMap((knowable, index) => knowables.surface(knowable, knowables.gameplayFor(axes.gameplay, knowable, axes.tabled, index, drawn()))),
       axes.random,
     );
 

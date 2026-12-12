@@ -219,6 +219,10 @@
                   <button type="button" class="dj-b dj-pill" class:on={axes.paradigm !== "MIXED"} onclick={() => tune({ paradigm: undefined })}>sorted</button>
                   <button type="button" class="dj-b dj-pill" class:on={axes.paradigm === "MIXED"} onclick={() => tune({ paradigm: "MIXED" })}>mixed</button>
                 </div>
+                <div class="dj-pills">
+                  <button type="button" class="dj-b dj-pill" class:on={axes.tabled} onclick={() => tune({ tabled: axes.tabled ? undefined : true })}>table greedy</button>
+                  <button type="button" class="dj-b dj-pill" class:on={axes.immersed} onclick={() => tune({ immersed: axes.immersed ? undefined : true })}>learning only</button>
+                </div>
                 <span class="dj-sub">{axes.paradigm === "MIXED" ? "languages and order shuffled, cell by cell" : "one language per table, persons in order"}</span>
               {:else if key === "end"}
                 <div class="pair"><span class="dj-sub">reps</span><Step label="reps" value={reps} min={0} max={200} step={5} zero="—" onchange={(value) => tune(limitOf(value, minutes))} /></div>

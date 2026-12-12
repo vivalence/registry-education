@@ -73,7 +73,7 @@
 
   const cellsFor = (list) => list.map(() => ({ typed: "", signal: null, first: null, committed: false, corrected: false }));
   const mixed = $derived(axes.paradigm === "MIXED");
-  const recallsFor = (list) => list.map(() => (mixed ? knowables.recallFor(axes.recall) : recall));
+  const recallsFor = (list) => list.map(() => (mixed ? knowables.recallFor(axes.recall, knowable, axes.immersed) : recall));
   const sessionFor = (list) => (mixed ? streak.scramble(streak.begin(list, 0)) : streak.begin(list, 0));
 
   let phase = $state(previewing ? "preview" : "recall");
